@@ -1,0 +1,44 @@
+# GridPulse
+
+Plataforma de **inteligência artificial para monitoramento preditivo e antecipação de falhas em redes de distribuição de energia elétrica**, com foco na redução dos indicadores **DEC** (Duração Equivalente de Interrupção) e **FEC** (Frequência Equivalente de Interrupção).
+
+> **Status:** projeto em desenvolvimento. Uma proposta de P&D foi enviada à Equatorial Energia no âmbito do programa de P&D ANEEL em outubro de 2026.
+
+## O problema
+Distribuidoras de energia são avaliadas por indicadores de continuidade como DEC e FEC. Falhas em alimentadores, transformadores e demais ativos da rede geram interrupções que afetam clientes, geram compensações financeiras e exigem manutenção corretiva emergencial — geralmente mais cara e lenta do que a manutenção planejada. Grande parte dessas falhas apresenta sinais prévios nos dados de operação, mas eles nem sempre são detectados a tempo.
+
+## A solução proposta
+O GridPulse propõe usar modelos de IA sobre dados operacionais da rede para:
+- **Monitorar** continuamente sinais de ativos e trechos da rede de distribuição;
+- **Antecipar** falhas prováveis antes da interrupção, gerando alertas priorizados por risco e impacto;
+- **Apoiar a decisão** das equipes de operação e manutenção, indicando onde agir primeiro para reduzir DEC/FEC.
+
+## Arquitetura proposta
+```
+Fontes de dados da rede (medições, eventos, histórico de ocorrências)
+        │
+        ▼
+Ingestão e tratamento de dados
+        │
+        ▼
+Modelos de IA (detecção de anomalias e predição de falhas)
+        │
+        ▼
+Motor de risco e priorização (impacto em clientes e em DEC/FEC)
+        │
+        ▼
+Painel operacional e alertas para as equipes
+```
+Detalhes em [docs/arquitetura.md](docs/arquitetura.md) e o plano de evolução em [docs/roadmap.md](docs/roadmap.md).
+
+## Stack planejada
+- **Backend:** Node.js + TypeScript (APIs REST)
+- **Mobile/web:** React Native e React
+- **IA:** modelos de machine learning para anomalias e predição, com apoio de APIs de IA (OpenAI e Google Gemini) em etapas de análise
+- **Dados:** banco relacional (SQL) para histórico operacional
+
+## O que este repositório contém
+Este repositório apresenta o projeto, o problema, a solução proposta e a arquitetura. Ele não contém dados de nenhuma distribuidora nem resultados de campo; qualquer validação com dados reais depende de parceria e de acesso autorizado aos dados.
+
+## Autor
+Paulo Geovany da Silva Júnior, estudante de Engenharia de Software — [LinkedIn](https://www.linkedin.com/in/paulogeovany)
