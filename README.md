@@ -29,7 +29,7 @@ Motor de risco e priorização (impacto em clientes e em DEC/FEC)
         ▼
 Painel operacional e alertas para as equipes
 ```
-Detalhes em [docs/arquitetura.md](docs/arquitetura.md) e o plano de evolução em [docs/roadmap.md](docs/roadmap.md).
+Detalhes em [docs/arquitetura.md](docs/arquitetura.md), a especificação proposta dos alertas e da priorização em [docs/alertas-e-priorizacao.md](docs/alertas-e-priorizacao.md) e o plano de evolução em [docs/roadmap.md](docs/roadmap.md).
 
 ## Stack planejada
 - **Backend:** Node.js + TypeScript (APIs REST)
