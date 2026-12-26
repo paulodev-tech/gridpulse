@@ -1,9 +1,11 @@
 # Alertas e priorização — GridPulse (proposta)
 
-> **Status:** especificação proposta, ainda não implementada nem validada com
-> dados reais. Os critérios abaixo são o ponto de partida para o protótipo e
-> devem ser calibrados com dados autorizados de uma distribuidora parceira
-> antes de qualquer afirmação de desempenho.
+> **Status:** especificação proposta, ainda não validada com dados reais.
+> A matriz de priorização abaixo já tem um protótipo testável em
+> [`src/priorizacao.js`](../src/priorizacao.js) (função pura, sem modelo de
+> IA e sem dados reais). Os critérios devem ser calibrados com dados
+> autorizados de uma distribuidora parceira antes de qualquer afirmação de
+> desempenho.
 
 Este documento detalha como um alerta gerado pelos modelos de IA deve ser
 apresentado às equipes de operação e manutenção, e como a fila de alertas é
