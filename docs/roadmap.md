@@ -10,6 +10,7 @@ Plano de evolução do GridPulse, da proposta de P&D ao piloto em rede real, com
 
 - Ingestão de dados históricos e construção da base de treinamento.
 - Primeiros modelos de detecção de anomalias e previsão de falhas, avaliados com dados rotulados de ocorrências passadas.
+- [x] Protótipo da regra de priorização de alertas (matriz probabilidade × impacto, com testes; sem dados reais)
 ## Fase 3 — Piloto em campo
 
 - Instalação de sensores em alimentadores selecionados e coleta em tempo real.
