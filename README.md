@@ -40,5 +40,14 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md), a especificação propos
 ## O que este repositório contém
 Este repositório apresenta o projeto, o problema, a solução proposta e a arquitetura. Ele não contém dados de nenhuma distribuidora nem resultados de campo; qualquer validação com dados reais depende de parceria e de acesso autorizado aos dados.
 
+## Protótipo da priorização de alertas
+A matriz probabilidade × impacto da [especificação de alertas](docs/alertas-e-priorizacao.md) está implementada como função pura em [`src/priorizacao.js`](src/priorizacao.js): classifica cada alerta em prioridade máxima, média ou baixa (limites configuráveis) e ordena a fila de atendimento. É só a regra de priorização — não é um modelo de IA e não usa dados reais.
+
+Para rodar os testes (Node.js 18+, sem dependências):
+
+```bash
+npm test
+```
+
 ## Autor
 Paulo Geovany da Silva Júnior, estudante de Engenharia de Software — [LinkedIn](https://www.linkedin.com/in/paulogeovany)
