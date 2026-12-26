@@ -1,0 +1,1 @@
+{"name":"gridpulse","version":"0.1.0","private":true,"description":"GridPulse — proposta de IA para monitoramento preditivo de falhas em redes de distribuição de energia (DEC/FEC). Protótipo da regra de priorização de alertas.","scripts":{"test":"node --test"},"engines":{"node":">=18"}}
