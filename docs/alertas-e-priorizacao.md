@@ -1,9 +1,10 @@
 # Alertas e priorização — GridPulse (proposta)
 
 > **Status:** especificação proposta, ainda não validada com dados reais.
-> A matriz de priorização abaixo já tem um protótipo testável em
-> [`src/priorizacao.js`](../src/priorizacao.js) (função pura, sem modelo de
-> IA e sem dados reais). Os critérios devem ser calibrados com dados
+> A matriz de priorização e a deduplicação de repetições abaixo já têm
+> protótipos testáveis em [`src/priorizacao.js`](../src/priorizacao.js) e
+> [`src/deduplicacao.js`](../src/deduplicacao.js) (funções puras, sem modelo
+> de IA e sem dados reais). Os critérios devem ser calibrados com dados
 > autorizados de uma distribuidora parceira antes de qualquer afirmação de
 > desempenho.
 
@@ -38,6 +39,27 @@ alto num trecho com poucos clientes:
 Os limites entre "alto" e "baixo" não são fixos nesta proposta: devem ser
 definidos a partir da distribuição real dos dados e da capacidade das equipes,
 para a fila não gerar mais alertas do que é possível atender.
+
+## Deduplicação de alertas repetidos
+
+Sensores e modelos podem emitir o mesmo alerta várias vezes em poucos
+minutos. Antes de entrar na fila, repetições do **mesmo ativo e mesmo tipo**
+dentro de uma **janela de tempo configurável** (30 min como ponto de partida
+nesta proposta) são agrupadas num único alerta consolidado, que mostra:
+
+- **Ocorrências:** quantas vezes o alerta se repetiu no grupo;
+- **Primeira e última ocorrência:** quando a sequência começou e quando foi a
+  repetição mais recente;
+- **Maior severidade do grupo:** o consolidado preserva os campos do alerta
+  mais severo (prioridade máxima > média > baixa, pela mesma matriz acima),
+  para uma repetição mais grave nunca ficar escondida atrás de uma leve.
+
+A janela é ancorada na primeira ocorrência: repetições até o fim da janela
+entram no mesmo grupo, e a primeira repetição depois dela abre um grupo novo
+— assim uma sequência longa não vira um grupo infinito. Ativos diferentes ou
+tipos diferentes nunca são agrupados. O tamanho da janela, como os limites da
+matriz, deve ser calibrado com dados reais: janela curta demais enche a fila
+de repetições; longa demais pode esconder um problema novo no mesmo ativo.
 
 ## Ciclo de vida do alerta
 
