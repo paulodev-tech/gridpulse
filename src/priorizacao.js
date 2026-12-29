@@ -90,4 +90,6 @@ function ordenarFila(alertas, limites = LIMITES_PADRAO) {
     });
 }
 
-module.exports = { PRIORIDADES, LIMITES_PADRAO, classificarPrioridade, ordenarFila };
+// ORDEM é exportada para outros protótipos (ex.: src/deduplicacao.js)
+// compararem severidade sem duplicar a regra de ordenação.
+module.exports = { PRIORIDADES, ORDEM, LIMITES_PADRAO, classificarPrioridade, ordenarFila };
