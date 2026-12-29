@@ -40,8 +40,12 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md), a especificação propos
 ## O que este repositório contém
 Este repositório apresenta o projeto, o problema, a solução proposta e a arquitetura. Ele não contém dados de nenhuma distribuidora nem resultados de campo; qualquer validação com dados reais depende de parceria e de acesso autorizado aos dados.
 
-## Protótipo da priorização de alertas
-A matriz probabilidade × impacto da [especificação de alertas](docs/alertas-e-priorizacao.md) está implementada como função pura em [`src/priorizacao.js`](src/priorizacao.js): classifica cada alerta em prioridade máxima, média ou baixa (limites configuráveis) e ordena a fila de atendimento. É só a regra de priorização — não é um modelo de IA e não usa dados reais.
+## Protótipos das regras de alertas
+A matriz probabilidade × impacto da [especificação de alertas](docs/alertas-e-priorizacao.md) está implementada como função pura em [`src/priorizacao.js`](src/priorizacao.js): classifica cada alerta em prioridade máxima, média ou baixa (limites configuráveis) e ordena a fila de atendimento.
+
+A deduplicação de alertas repetidos está em [`src/deduplicacao.js`](src/deduplicacao.js): agrupa repetições do mesmo ativo e tipo dentro de uma janela configurável (30 min por padrão), retornando um alerta consolidado por grupo com a contagem de ocorrências, a primeira e a última ocorrência, preservando o alerta mais severo do grupo.
+
+São só as regras de priorização e agrupamento — não são um modelo de IA, não usam dados reais e não validam o sistema em produção; o GridPulse continua sendo uma proposta.
 
 Para rodar os testes (Node.js 18+, sem dependências):
 
