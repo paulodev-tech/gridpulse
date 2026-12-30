@@ -1,9 +1,9 @@
 # Alertas e priorização — GridPulse (proposta)
 
 > **Status:** especificação proposta, ainda não validada com dados reais.
-> A matriz de priorização e a deduplicação de repetições abaixo já têm
-> protótipos testáveis em [`src/priorizacao.js`](../src/priorizacao.js) e
-> [`src/deduplicacao.js`](../src/deduplicacao.js) (funções puras, sem modelo
+> A matriz de priorização, a deduplicação de repetições e a escalação por envelhecimento abaixo já têm
+> protótipos testáveis em [`src/priorizacao.js`](../src/priorizacao.js),
+> [`src/deduplicacao.js`](../src/deduplicacao.js) e [`src/escalacao.js`](../src/escalacao.js) (funções puras, sem modelo
 > de IA e sem dados reais). Os critérios devem ser calibrados com dados
 > autorizados de uma distribuidora parceira antes de qualquer afirmação de
 > desempenho.
@@ -60,6 +60,23 @@ entram no mesmo grupo, e a primeira repetição depois dela abre um grupo novo
 tipos diferentes nunca são agrupados. O tamanho da janela, como os limites da
 matriz, deve ser calibrado com dados reais: janela curta demais enche a fila
 de repetições; longa demais pode esconder um problema novo no mesmo ativo.
+
+## Escalação por envelhecimento na fila
+
+Priorizar só pela matriz tem um efeito colateral: se chegarem alertas máximos o tempo todo, um alerta médio ou baixo pode ficar parado para sempre, mesmo com o problema ainda existindo. Para evitar essa inanição, cada nível tem um **prazo máximo de espera**; vencido o prazo sem atendimento, o alerta **sobe um nível**:
+
+| Nível | Prazo máximo de espera (ponto de partida) |
+|---|---|
+| Máxima | 1 h — vencido, é sinalizado como prazo excedido (não há nível acima) |
+| Média | 4 h — vencido, sobe para máxima |
+| Baixa | 24 h — vencido, sobe para média |
+
+Regras da escalação:
+
+- O tempo parado **não é perdoado** ao subir de nível: um alerta baixo parado há 30 h gastou as 24 h do nível baixo e já está há 6 h no médio, acima do prazo de 4 h dele — então sobe de novo, para máxima.
+- A espera conta da **primeira ocorrência** do problema, não da última repetição: alertas consolidados pela deduplicação envelhecem desde que o problema apareceu.
+- Cada alerta avaliado mostra a prioridade original e a efetiva, o tempo de espera e quando será a próxima escalação, para a equipe enxergar o que está prestes a vencer.
+- Os prazos são configuráveis e, como os limites da matriz, devem ser calibrados com a capacidade real das equipes: prazo curto demais faz tudo virar máxima e a fila perde o sentido; longo demais deixa problema real esperando.
 
 ## Ciclo de vida do alerta
 
