@@ -45,7 +45,9 @@ A matriz probabilidade × impacto da [especificação de alertas](docs/alertas-e
 
 A deduplicação de alertas repetidos está em [`src/deduplicacao.js`](src/deduplicacao.js): agrupa repetições do mesmo ativo e tipo dentro de uma janela configurável (30 min por padrão), retornando um alerta consolidado por grupo com a contagem de ocorrências, a primeira e a última ocorrência, preservando o alerta mais severo do grupo.
 
-São só as regras de priorização e agrupamento — não são um modelo de IA, não usam dados reais e não validam o sistema em produção; o GridPulse continua sendo uma proposta.
+A escalação por envelhecimento está em [`src/escalacao.js`](src/escalacao.js): cada nível de prioridade tem um prazo máximo de espera na fila (máxima 1 h, média 4 h, baixa 24 h, configuráveis); vencido o prazo sem atendimento, o alerta sobe um nível — assim nenhum alerta fica parado para sempre atrás dos novos. A espera conta da primeira ocorrência, então alertas consolidados pela deduplicação envelhecem desde que o problema apareceu. Alerta já na prioridade máxima e parado além do prazo é sinalizado como vencido.
+
+São só as regras de priorização, agrupamento e escalação — não são um modelo de IA, não usam dados reais e não validam o sistema em produção; o GridPulse continua sendo uma proposta.
 
 Para rodar os testes (Node.js 18+, sem dependências):
 
