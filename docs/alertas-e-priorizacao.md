@@ -1,9 +1,13 @@
 # Alertas e priorização — GridPulse (proposta)
 
 > **Status:** especificação proposta, ainda não validada com dados reais.
-> A matriz de priorização, a deduplicação de repetições e a escalação por envelhecimento abaixo já têm
-> protótipos testáveis em [`src/priorizacao.js`](../src/priorizacao.js),
-> [`src/deduplicacao.js`](../src/deduplicacao.js) e [`src/escalacao.js`](../src/escalacao.js) (funções puras, sem modelo
+> A matriz de priorização, a deduplicação de repetições, a escalação por
+> envelhecimento e a supressão em janela de manutenção abaixo já têm
+> protótipos testáveis em
+> [`src/priorizacao.js`](../src/priorizacao.js),
+> [`src/deduplicacao.js`](../src/deduplicacao.js),
+> [`src/escalacao.js`](../src/escalacao.js) e
+> [`src/supressao.js`](../src/supressao.js) (funções puras, sem modelo
 > de IA e sem dados reais). Os critérios devem ser calibrados com dados
 > autorizados de uma distribuidora parceira antes de qualquer afirmação de
 > desempenho.
@@ -63,7 +67,11 @@ de repetições; longa demais pode esconder um problema novo no mesmo ativo.
 
 ## Escalação por envelhecimento na fila
 
-Priorizar só pela matriz tem um efeito colateral: se chegarem alertas máximos o tempo todo, um alerta médio ou baixo pode ficar parado para sempre, mesmo com o problema ainda existindo. Para evitar essa inanição, cada nível tem um **prazo máximo de espera**; vencido o prazo sem atendimento, o alerta **sobe um nível**:
+Priorizar só pela matriz tem um efeito colateral: se chegarem alertas
+máximos o tempo todo, um alerta médio ou baixo pode ficar parado para
+sempre, mesmo com o problema ainda existindo. Para evitar essa inanição,
+cada nível tem um **prazo máximo de espera**; vencido o prazo sem
+atendimento, o alerta **sobe um nível**:
 
 | Nível | Prazo máximo de espera (ponto de partida) |
 |---|---|
@@ -73,10 +81,46 @@ Priorizar só pela matriz tem um efeito colateral: se chegarem alertas máximos 
 
 Regras da escalação:
 
-- O tempo parado **não é perdoado** ao subir de nível: um alerta baixo parado há 30 h gastou as 24 h do nível baixo e já está há 6 h no médio, acima do prazo de 4 h dele — então sobe de novo, para máxima.
-- A espera conta da **primeira ocorrência** do problema, não da última repetição: alertas consolidados pela deduplicação envelhecem desde que o problema apareceu.
-- Cada alerta avaliado mostra a prioridade original e a efetiva, o tempo de espera e quando será a próxima escalação, para a equipe enxergar o que está prestes a vencer.
-- Os prazos são configuráveis e, como os limites da matriz, devem ser calibrados com a capacidade real das equipes: prazo curto demais faz tudo virar máxima e a fila perde o sentido; longo demais deixa problema real esperando.
+- O tempo parado **não é perdoado** ao subir de nível: um alerta baixo
+  parado há 30 h gastou as 24 h do nível baixo e já está há 6 h no médio,
+  acima do prazo de 4 h dele — então sobe de novo, para máxima.
+- A espera conta da **primeira ocorrência** do problema, não da última
+  repetição: alertas consolidados pela deduplicação envelhecem desde que
+  o problema apareceu.
+- Cada alerta avaliado mostra a prioridade original e a efetiva, o tempo
+  de espera e quando será a próxima escalação, para a equipe enxergar o
+  que está prestes a vencer.
+- Os prazos são configuráveis e, como os limites da matriz, devem ser
+  calibrados com a capacidade real das equipes: prazo curto demais faz
+  tudo virar máxima e a fila perde o sentido; longo demais deixa problema
+  real esperando.
+
+## Supressão em janela de manutenção programada
+
+Quando um ativo está em manutenção planejada, alertas esperados dele (ex.:
+desligamento programado) não devem encher a fila — mas também não podem
+sumir sem rastro. A regra proposta:
+
+- Alertas do ativo dentro da janela **[início, fim)** — no instante exato
+  do fim a manutenção já acabou e o alerta volta a valer — não entram na
+  fila. A janela pode restringir os **tipos** suprimidos; os demais tipos
+  continuam entrando normalmente.
+- Todo alerta suprimido fica **registrado à parte**, com o motivo da
+  janela, o período e a **contagem de suprimidos por janela**, para
+  auditoria e para medir a qualidade dos alertas depois — suprimir não é
+  descartar.
+- **Alerta de prioridade máxima nunca é suprimido**, mesmo dentro da
+  janela: entra na fila sinalizado como em janela de manutenção, para a
+  equipe saber que há manutenção em curso naquele ativo ao atender. Essa
+  exceção não é configurável.
+- Em janelas sobrepostas do mesmo ativo, vale a que começou primeiro, para
+  o motivo registrado ser determinístico.
+- Um alerta consolidado pela deduplicação é avaliado pela **primeira
+  ocorrência**: se o problema começou antes da janela, ele não é escondido
+  só porque se repetiu dentro dela.
+- Sem prioridade conhecida (nem explícita, nem pela matriz) o alerta não é
+  suprimido "no escuro": é erro de entrada, porque poderia ser justamente
+  um alerta máximo.
 
 ## Ciclo de vida do alerta
 
