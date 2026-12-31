@@ -47,7 +47,9 @@ A deduplicação de alertas repetidos está em [`src/deduplicacao.js`](src/dedup
 
 A escalação por envelhecimento está em [`src/escalacao.js`](src/escalacao.js): cada nível de prioridade tem um prazo máximo de espera na fila (máxima 1 h, média 4 h, baixa 24 h, configuráveis); vencido o prazo sem atendimento, o alerta sobe um nível — assim nenhum alerta fica parado para sempre atrás dos novos. A espera conta da primeira ocorrência, então alertas consolidados pela deduplicação envelhecem desde que o problema apareceu. Alerta já na prioridade máxima e parado além do prazo é sinalizado como vencido.
 
-São só as regras de priorização, agrupamento e escalação — não são um modelo de IA, não usam dados reais e não validam o sistema em produção; o GridPulse continua sendo uma proposta.
+A supressão em janela de manutenção programada está em [`src/supressao.js`](src/supressao.js): alertas de um ativo dentro da sua janela de manutenção planejada (opcionalmente só de tipos listados) não entram na fila, mas ficam registrados à parte com motivo, janela e contagem por janela, para auditoria. Alerta de prioridade máxima nunca é suprimido — entra na fila sinalizado como em janela de manutenção.
+
+São só as regras de priorização, agrupamento, escalação e supressão — não são um modelo de IA, não usam dados reais e não validam o sistema em produção; o GridPulse continua sendo uma proposta.
 
 Para rodar os testes (Node.js 18+, sem dependências):
 
