@@ -49,7 +49,9 @@ A escalação por envelhecimento está em [`src/escalacao.js`](src/escalacao.js)
 
 A supressão em janela de manutenção programada está em [`src/supressao.js`](src/supressao.js): alertas de um ativo dentro da sua janela de manutenção planejada (opcionalmente só de tipos listados) não entram na fila, mas ficam registrados à parte com motivo, janela e contagem por janela, para auditoria. Alerta de prioridade máxima nunca é suprimido — entra na fila sinalizado como em janela de manutenção.
 
-São só as regras de priorização, agrupamento, escalação e supressão — não são um modelo de IA, não usam dados reais e não validam o sistema em produção; o GridPulse continua sendo uma proposta.
+O relatório da fila está em [`src/relatorio.js`](src/relatorio.js): métricas da fila num instante de referência — quantidade e percentual por nível de prioridade, tempo de espera médio/mediano/máximo (geral e por nível), faixas de espera alinhadas aos prazos da escalação (até 1 h, 1–4 h, 4–24 h, mais de 24 h), agrupamento por alimentador/região (ordenado por alertas de prioridade máxima) e o alerta esperando há mais tempo. A soma de clientes afetados sinaliza quando é parcial (nem todo alerta informa o campo) e alerta sem alimentador cadastrado aparece como "não informado", em vez de sumir.
+
+São só as regras de priorização, agrupamento, escalação, supressão e o relatório da fila — não são um modelo de IA, não usam dados reais e não validam o sistema em produção; o GridPulse continua sendo uma proposta.
 
 Para rodar os testes (Node.js 18+, sem dependências):
 
