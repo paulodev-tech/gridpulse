@@ -2,12 +2,13 @@
 
 > **Status:** especificação proposta, ainda não validada com dados reais.
 > A matriz de priorização, a deduplicação de repetições, a escalação por
-> envelhecimento e a supressão em janela de manutenção abaixo já têm
-> protótipos testáveis em
+> envelhecimento, a supressão em janela de manutenção e o relatório da
+> fila abaixo já têm protótipos testáveis em
 > [`src/priorizacao.js`](../src/priorizacao.js),
 > [`src/deduplicacao.js`](../src/deduplicacao.js),
-> [`src/escalacao.js`](../src/escalacao.js) e
-> [`src/supressao.js`](../src/supressao.js) (funções puras, sem modelo
+> [`src/escalacao.js`](../src/escalacao.js),
+> [`src/supressao.js`](../src/supressao.js) e
+> [`src/relatorio.js`](../src/relatorio.js) (funções puras, sem modelo
 > de IA e sem dados reais). Os critérios devem ser calibrados com dados
 > autorizados de uma distribuidora parceira antes de qualquer afirmação de
 > desempenho.
@@ -121,6 +122,30 @@ sumir sem rastro. A regra proposta:
 - Sem prioridade conhecida (nem explícita, nem pela matriz) o alerta não é
   suprimido "no escuro": é erro de entrada, porque poderia ser justamente
   um alerta máximo.
+
+## Relatório da fila
+
+Para a equipe enxergar onde a fila está pesando, o relatório de um instante
+de referência mostra:
+
+- **Por nível de prioridade:** quantidade, percentual da fila e tempo de
+  espera médio, mediano e máximo de cada nível (a espera conta da primeira
+  ocorrência, como na escalação);
+- **Faixas de espera** alinhadas aos prazos da escalação — até 1 h, 1–4 h,
+  4–24 h e mais de 24 h — para ver quantos alertas já passaram de cada
+  prazo;
+- **Por alimentador/região:** quantidade, contagem por nível, espera média
+  e máxima, ordenado por mais alertas de prioridade máxima. Alerta sem
+  alimentador cadastrado aparece como "não informado": buraco de cadastro
+  também precisa aparecer para ser corrigido;
+- **Clientes afetados:** soma dos alertas que informam o campo, com a
+  contagem de quantos informaram — soma parcial nunca é exibida como total;
+- **Alerta mais antigo** da fila, para o caso que está esperando há mais
+  tempo nunca ficar invisível atrás dos números agregados.
+
+Fila vazia gera relatório zerado com esperas nulas (não zeros): "nenhum
+alerta" não é "espera zero". É só agregação sobre a fila — nenhum número
+daqui mede desempenho de modelo ou de operação sem dados reais autorizados.
 
 ## Ciclo de vida do alerta
 
